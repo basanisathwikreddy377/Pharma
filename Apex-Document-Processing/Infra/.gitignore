@@ -1,0 +1,15 @@
+# Environment files
+.env
+.env.local
+
+# Data directories
+prometheus-data/
+grafana-data/
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db

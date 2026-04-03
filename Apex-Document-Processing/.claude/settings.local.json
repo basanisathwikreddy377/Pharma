@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(del \"C:\\\\Users\\\\mamle\\\\visualstudiocode\\\\Upstride\\\\Apex-Document-Processing\\\\Frontend\\\\apex-frontend\\\\postcss.config.js\")"
+    ]
+  }
+}

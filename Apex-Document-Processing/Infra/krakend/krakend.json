@@ -1,0 +1,158 @@
+{
+  "$schema": "https://www.krakend.io/schema/krakend.json",
+  "version": 3,
+  "name": "Pharma Document Processing API Gateway",
+  "port": 8080,
+  "timeout": "30s",
+  "cache_ttl": "300s",
+  "output_encoding": "json",
+  "extra_config": {
+    "telemetry/metrics": {
+      "collection_time": "30s",
+      "listen_address": ":8090"
+    },
+    "telemetry/logging": {
+      "level": "INFO",
+      "prefix": "[KRAKEND]",
+      "syslog": false,
+      "stdout": true
+    },
+    "security/cors": {
+      "allow_origins": ["http://localhost:3000", "http://localhost:3001", "*"],
+      "allow_methods": ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+      "allow_headers": ["Origin", "Authorization", "Content-Type", "Accept", "X-Request-ID"],
+      "expose_headers": ["Content-Length", "Content-Type"],
+      "allow_credentials": true,
+      "max_age": "12h"
+    },
+    "router": {
+      "return_error_msg": true
+    }
+  },
+  "endpoints": [
+    {
+      "endpoint": "/api/health",
+      "method": "GET",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/health",
+          "host": ["http://backend:8000"],
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/v1/auth/login",
+      "method": "POST",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/api/v1/auth/login",
+          "host": ["http://backend:8000"],
+          "method": "POST"
+        }
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "max_rate": 10,
+          "client_max_rate": 5,
+          "strategy": "ip"
+        }
+      }
+    },
+    {
+      "endpoint": "/api/v1/auth/health",
+      "method": "GET",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/api/v1/auth/health",
+          "host": ["http://backend:8000"],
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/v1/chat",
+      "method": "POST",
+      "output_encoding": "json",
+      "timeout": "60s",
+      "backend": [
+        {
+          "url_pattern": "/api/v1/chat",
+          "host": ["http://chatbot:8001"],
+          "method": "POST",
+          "timeout": "60s"
+        }
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "max_rate": 50,
+          "client_max_rate": 10,
+          "strategy": "ip"
+        }
+      }
+    },
+    {
+      "endpoint": "/api/v1/chat/index",
+      "method": "POST",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/api/v1/chat/index",
+          "host": ["http://chatbot:8001"],
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/v1/chat/index/file",
+      "method": "POST",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/api/v1/chat/index/file",
+          "host": ["http://chatbot:8001"],
+          "method": "POST"
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/v1/chat/index",
+      "method": "DELETE",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/api/v1/chat/index",
+          "host": ["http://chatbot:8001"],
+          "method": "DELETE"
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/v1/chat/status",
+      "method": "GET",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/api/v1/chat/status",
+          "host": ["http://chatbot:8001"],
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/v1/chat/health",
+      "method": "GET",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/api/v1/chat/health",
+          "host": ["http://chatbot:8001"],
+          "method": "GET"
+        }
+      ]
+    }
+  ]
+}

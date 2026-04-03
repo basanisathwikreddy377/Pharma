@@ -1,0 +1,64 @@
+version: '3.8'
+
+# Development override - lighter services without monitoring
+services:
+  # ===========================================
+  # API Gateway
+  # ===========================================
+  krakend:
+    build:
+      context: ./krakend
+      dockerfile: Dockerfile
+    container_name: pharma-krakend-dev
+    ports:
+      - "8080:8080"
+      - "8090:8090"
+    depends_on:
+      - backend
+      - chatbot
+    networks:
+      - pharma-network-dev
+    restart: unless-stopped
+
+  # ===========================================
+  # Backend API Service
+  # ===========================================
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: pharma-backend-dev
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+    volumes:
+      - ../backend:/app
+    networks:
+      - pharma-network-dev
+    restart: unless-stopped
+
+  # ===========================================
+  # Chatbot RAG Service
+  # ===========================================
+  chatbot:
+    build:
+      context: ../chatbot
+      dockerfile: Dockerfile
+    container_name: pharma-chatbot-dev
+    ports:
+      - "8001:8001"
+    environment:
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+    volumes:
+      - ../chatbot:/app
+    networks:
+      - pharma-network-dev
+    restart: unless-stopped
+
+networks:
+  pharma-network-dev:
+    driver: bridge
+    name: pharma-network-dev
